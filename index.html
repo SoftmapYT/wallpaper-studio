@@ -34,7 +34,7 @@
   <p class="sub">Two wallpapers in your Freebuff red theme. Pick one, pick a size, save the PNG. Left edge is kept clear for your taskbar.</p>
 
   <div class="tabs">
-    <button class="tab on" data-v="freebuff">Freebuff wireframe</button>
+    <button class="tab on" data-v="freebuff">Freebuff glow</button>
     <button class="tab" data-v="room">Desk room</button>
   </div>
 
@@ -58,19 +58,23 @@
 
 <script>
 const W = 1920, H = 1080;
-const RED = '#ff5252', RED2 = '#ff8a7a';
-const LINE = 'rgba(255,120,110,0.82)';
-const LINE2 = 'rgba(255,120,110,0.38)';
-const LABEL = 'rgba(255,150,140,0.62)';
+const GLASS = 'rgba(255,255,255,0.045)';
+const EDGE = 'rgba(255,150,140,0.26)';
+const EDGE2 = 'rgba(255,150,140,0.14)';
+const LABEL = 'rgba(255,170,160,0.55)';
 
-function label(x, y, t) {
-  return `<text x="${x}" y="${y}" font-family="ui-monospace,Consolas,monospace" font-size="15" letter-spacing="4" fill="${LABEL}">${t}</text>`;
+function label(x, y, t, anchor) {
+  return `<text x="${x}" y="${y}" text-anchor="${anchor || 'start'}" font-family="ui-monospace,Consolas,monospace" font-size="13" letter-spacing="5" fill="${LABEL}">${t}</text>`;
+}
+
+function sparkle(x, y, s, o) {
+  return `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -10 L2.4 -2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4 -2.4 Z" fill="#ffb3a6" opacity="${o}"/>`;
 }
 
 function buffyFace(cx, cy, s) {
   return `<g transform="translate(${cx} ${cy}) scale(${s})">
     <rect x="-34" y="-26" width="68" height="48" rx="20" fill="#ff5f6d"/>
-    <rect x="-34" y="-26" width="68" height="20" rx="10" fill="#ffffff" opacity=".16"/>
+    <rect x="-34" y="-26" width="68" height="22" rx="11" fill="#ffffff" opacity=".18"/>
     <rect x="-20" y="-9" width="10" height="14" rx="4" fill="#2a0a0c"/>
     <rect x="10" y="-9" width="10" height="14" rx="4" fill="#2a0a0c"/>
     <rect x="-4" y="-42" width="8" height="16" rx="4" fill="#ff8a7a"/>
@@ -80,232 +84,265 @@ function buffyFace(cx, cy, s) {
   </g>`;
 }
 
-function topStrip(fill, stroke) {
+function topDock() {
   let s = `<g>
-    <rect x="86" y="18" width="1760" height="72" rx="20" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
-    <line x1="96" y1="30" x2="1836" y2="30" stroke="rgba(255,255,255,0.07)" stroke-width="2"/>`;
-  const n = 10, startX = 132, step = 82;
-  for (let i = 0; i < n; i++) {
+    <rect x="92" y="22" width="1736" height="70" rx="35" fill="rgba(32,11,13,0.72)" stroke="${EDGE}" stroke-width="1.4"/>
+    <rect x="108" y="28" width="1704" height="26" rx="13" fill="rgba(255,255,255,0.035)"/>`;
+  const startX = 136, step = 76;
+  for (let i = 0; i < 9; i++) {
     const x = startX + i * step;
-    s += `<rect x="${x}" y="36" width="42" height="42" rx="11" fill="rgba(255,255,255,0.045)" stroke="rgba(255,130,120,0.35)" stroke-width="1.4"/>
-          <circle cx="${x + 21}" cy="57" r="4" fill="rgba(255,130,120,0.45)"/>`;
+    s += `<rect x="${x}" y="37" width="40" height="40" rx="13" fill="rgba(255,255,255,0.06)" stroke="rgba(255,150,140,0.22)" stroke-width="1.2"/>
+          <circle cx="${x + 20}" cy="57" r="4.5" fill="rgba(255,140,130,0.5)"/>`;
   }
-  s += label(1390, 60, 'COMMON APPS') + `</g>`;
+  s += label(1700, 61, 'APPS', 'end') + `</g>`;
   return s;
 }
 
-function frames(stroke, glassA, glassB, warm) {
+function photoFrames() {
   const fr = (x, y, w, h, rot) => `
     <g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})">
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#1a0809" stroke="${stroke}" stroke-width="3"/>
-      <rect x="${x + 10}" y="${y + 10}" width="${w - 20}" height="${h - 20}" fill="url(#photoG)"/>
-      <path d="M ${x + 10} ${y + h - 10} L ${x + w * 0.45} ${y + h * 0.5} L ${x + w - 10} ${y + h - 10} Z" fill="${warm}" opacity=".55"/>
-      <circle cx="${x + w * 0.68}" cy="${y + h * 0.34}" r="${w * 0.09}" fill="${warm}" opacity=".8"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#1e0b0d" stroke="rgba(255,150,140,0.34)" stroke-width="2"/>
+      <rect x="${x + 10}" y="${y + 10}" width="${w - 20}" height="${h - 22}" rx="8" fill="url(#picA)"/>
+      <path d="M ${x + 10} ${y + h - 12} L ${x + w * 0.44} ${y + h * 0.52} L ${x + w - 10} ${y + h - 12} Z" fill="#ff6b62" opacity=".42"/>
+      <circle cx="${x + w * 0.68}" cy="${y + h * 0.35}" r="${w * 0.085}" fill="#ffb3a6" opacity=".85"/>
+      <rect x="${x + 10}" y="${y + 10}" width="${w - 20}" height="12" rx="6" fill="rgba(255,255,255,0.08)"/>
     </g>`;
   return `<g>
-    <defs>
-      <linearGradient id="photoG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${glassA}"/><stop offset="1" stop-color="${glassB}"/>
-      </linearGradient>
-    </defs>
-    ${fr(800, 228, 150, 190, -2)}
-    ${fr(968, 262, 120, 150, 2)}
-    ${fr(1104, 214, 104, 132, -1)}
-    ${label(800, 462, 'PHOTOS')}
+    <defs><linearGradient id="picA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a1d24"/><stop offset="1" stop-color="#2a0d12"/></linearGradient></defs>
+    ${fr(840, 252, 140, 172, -3)}
+    ${fr(1000, 288, 112, 136, 2)}
+    ${fr(1128, 238, 100, 130, -1)}
+    ${label(840, 472, 'PHOTOS')}
   </g>`;
 }
 
-function board(stroke, cork, pin) {
+function board() {
   const note = (x, y, w, h, rot, c) => `
     <g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})">
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="${c}" opacity=".92"/>
-      <circle cx="${x + w / 2}" cy="${y + 9}" r="5" fill="${pin}"/>
-      <rect x="${x + 10}" y="${y + 26}" width="${w - 20}" height="4" rx="2" fill="rgba(60,20,16,.35)"/>
-      <rect x="${x + 10}" y="${y + 38}" width="${(w - 20) * 0.7}" height="4" rx="2" fill="rgba(60,20,16,.25)"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${c}"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="url(#noteShade)"/>
+      <circle cx="${x + w / 2}" cy="${y + 14}" r="6" fill="#ff5252" stroke="#ffb3a6" stroke-width="2"/>
+      <rect x="${x + 16}" y="${y + 38}" width="${w - 32}" height="5" rx="2.5" fill="rgba(80,30,24,.32)"/>
+      <rect x="${x + 16}" y="${y + 53}" width="${(w - 32) * 0.66}" height="5" rx="2.5" fill="rgba(80,30,24,.22)"/>
+      <rect x="${x + 16}" y="${y + 68}" width="${(w - 32) * 0.86}" height="5" rx="2.5" fill="rgba(80,30,24,.16)"/>
     </g>`;
   return `<g>
-    <rect x="1262" y="210" width="520" height="392" rx="8" fill="${cork}" stroke="${stroke}" stroke-width="2"/>
-    <rect x="1276" y="224" width="492" height="364" rx="4" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-    ${note(1300, 250, 130, 120, -4, '#ffd8c8')}
-    ${note(1450, 240, 150, 150, 3, '#ffbfae')}
-    ${note(1620, 268, 120, 110, -2, '#f6e3b4')}
-    ${note(1318, 410, 150, 130, 2, '#ffcdb8')}
-    ${note(1500, 430, 120, 110, -3, '#ffe1d3')}
-    ${note(1650, 428, 104, 128, 4, '#ffb9a6')}
-    ${label(1262, 642, 'ACTIVE STUFF')}
+    <defs><linearGradient id="noteShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgba(255,255,255,.35)"/><stop offset=".3" stop-color="rgba(255,255,255,0)"/>
+      <stop offset="1" stop-color="rgba(90,30,20,.14)"/></linearGradient></defs>
+    <rect x="1260" y="232" width="524" height="384" rx="28" fill="rgba(50,22,22,0.9)" stroke="rgba(255,150,140,0.3)" stroke-width="1.6"/>
+    <rect x="1276" y="248" width="492" height="352" rx="18" fill="url(#corkA)"/>
+    <rect x="1276" y="248" width="492" height="352" rx="18" fill="url(#corkShade)"/>
+    ${note(1302, 286, 140, 112, -4, '#ffd8c8')}
+    ${note(1472, 270, 150, 138, 3, '#ffc2b0')}
+    ${note(1652, 298, 98, 106, -2, '#f6e3b4')}
+    ${note(1340, 440, 136, 118, 2, '#ffcdb8')}
+    ${note(1530, 452, 118, 110, -3, '#ffe1d3')}
+    ${note(1682, 446, 84, 104, 4, '#ffb9a6')}
+    ${label(1260, 654, 'ACTIVE STUFF')}
   </g>`;
 }
 
-function companion(cx, cy, r, fill, stroke) {
+function companion(cx, cy, r) {
   return `<g>
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-dasharray="10 9"/>
-    ${buffyFace(cx, cy - 4, 0.92)}
-    ${label(cx - 42, cy + r + 28, 'BUFFY')}
+    <circle cx="${cx}" cy="${cy}" r="${r + 34}" fill="url(#botGlow)"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,95,109,0.07)" stroke="rgba(255,150,140,0.55)" stroke-width="2" stroke-dasharray="9 9"/>
+    ${buffyFace(cx, cy - 4, r / 78)}
+    ${label(cx, cy + r + 32, 'BUFFY', 'middle')}
   </g>`;
 }
 
 function svgFreebuff() {
-  const stroke = LINE;
-  const x1 = 150, y1 = 250, x2 = 700, y2 = 950, dx = 70, dy = -34;
-  let shelf = `<g fill="rgba(255,255,255,0.028)" stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round">
-    <rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" fill="rgba(255,255,255,0.02)"/>
-    <polygon points="${x1},${y1} ${x1 + dx},${y1 + dy} ${x2 + dx},${y1 + dy} ${x2},${y1}"/>
-    <polygon points="${x2},${y1} ${x2 + dx},${y1 + dy} ${x2 + dx},${y2 + dy} ${x2},${y2}"/>
-  </g>`;
-  const boards = [390, 530, 670, 810];
-  for (const by of boards) {
-    shelf += `<line x1="${x1}" y1="${by}" x2="${x2}" y2="${by}" stroke="${stroke}" stroke-width="2.2"/>
-      <line x1="${x2}" y1="${by}" x2="${x2 + dx}" y2="${by + dy}" stroke="${stroke}" stroke-width="2"/>
-      <line x1="${x1}" y1="${by + 8}" x2="${x2}" y2="${by + 8}" stroke="${LINE2}" stroke-width="1.2"/>`;
+  let shelf = `<g>
+    <rect x="150" y="256" width="600" height="690" rx="30" fill="${GLASS}" stroke="${EDGE}" stroke-width="1.6"/>
+    <rect x="150" y="256" width="600" height="140" rx="30" fill="url(#shelfTop)" opacity=".5"/>`;
+  for (const by of [428, 600, 772]) {
+    shelf += `<rect x="176" y="${by}" width="548" height="9" rx="4.5" fill="rgba(255,150,140,0.22)"/>
+      <rect x="176" y="${by}" width="548" height="2.5" rx="1.2" fill="rgba(255,200,190,0.35)"/>`;
   }
-  shelf += label(x1, 1010, 'FILES');
+  shelf += label(152, 998, 'FILES') + `</g>`;
 
-  const desk = `<g stroke="${stroke}" stroke-width="2.2" stroke-linejoin="round" fill="rgba(255,255,255,0.025)">
-    <polygon points="1320,862 1692,862 1752,824 1380,824" fill="rgba(255,255,255,0.04)"/>
-    <rect x="1320" y="862" width="372" height="18"/>
-    <rect x="1338" y="880" width="18" height="118"/>
-    <rect x="1656" y="880" width="18" height="118"/>
-    <polygon points="1692,862 1752,824 1752,942 1692,980" fill="rgba(255,255,255,0.02)"/>
-    <rect x="1452" y="760" width="118" height="64" rx="4" fill="rgba(255,255,255,0.03)"/>
+  const desk = `<g>
+    <rect x="1300" y="836" width="404" height="28" rx="14" fill="rgba(255,150,140,0.12)" stroke="${EDGE}" stroke-width="1.6"/>
+    <rect x="1312" y="842" width="380" height="6" rx="3" fill="rgba(255,200,190,0.22)"/>
+    <rect x="1332" y="864" width="20" height="126" rx="10" fill="rgba(255,150,140,0.10)" stroke="${EDGE2}"/>
+    <rect x="1652" y="864" width="20" height="126" rx="10" fill="rgba(255,150,140,0.10)" stroke="${EDGE2}"/>
+    <rect x="1440" y="756" width="124" height="76" rx="14" fill="rgba(255,150,140,0.10)" stroke="${EDGE}" stroke-width="1.6"/>
+    <rect x="1452" y="768" width="100" height="52" rx="8" fill="url(#screenA)"/>
+    <rect x="1484" y="832" width="36" height="6" rx="3" fill="rgba(255,150,140,0.28)"/>
+    <ellipse cx="1502" cy="760" rx="180" ry="70" fill="url(#deskGlow)"/>
+    ${label(1300, 1024, 'PC')}
   </g>`;
+
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
     <defs>
       <linearGradient id="bgA" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#1a0608"/><stop offset=".55" stop-color="#120507"/><stop offset="1" stop-color="#0b0304"/>
+        <stop offset="0" stop-color="#20080b"/><stop offset=".5" stop-color="#140609"/><stop offset="1" stop-color="#0a0203"/>
       </linearGradient>
-      <radialGradient id="glowA" cx="0.24" cy="0.86" r="0.72">
-        <stop offset="0" stop-color="#ff3b3b" stop-opacity=".28"/>
-        <stop offset=".55" stop-color="#ff3b3b" stop-opacity=".07"/>
-        <stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/>
+      <radialGradient id="glowA" cx="0.22" cy="0.82" r="0.7">
+        <stop offset="0" stop-color="#ff3d3d" stop-opacity=".30"/>
+        <stop offset=".5" stop-color="#ff3d3d" stop-opacity=".09"/>
+        <stop offset="1" stop-color="#ff3d3d" stop-opacity="0"/>
       </radialGradient>
-      <radialGradient id="glowB" cx="0.88" cy="0.12" r="0.5">
-        <stop offset="0" stop-color="#ff7a6b" stop-opacity=".16"/>
-        <stop offset="1" stop-color="#ff7a6b" stop-opacity="0"/>
+      <radialGradient id="glowB" cx="0.9" cy="0.1" r="0.55">
+        <stop offset="0" stop-color="#ff8a7a" stop-opacity=".18"/>
+        <stop offset="1" stop-color="#ff8a7a" stop-opacity="0"/>
       </radialGradient>
-      <pattern id="dots" width="46" height="46" patternUnits="userSpaceOnUse">
-        <circle cx="23" cy="23" r="1.5" fill="rgba(255,255,255,0.05)"/>
+      <radialGradient id="botGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#ff5f6d" stop-opacity=".26"/>
+        <stop offset="1" stop-color="#ff5f6d" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="deskGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#ff5a4d" stop-opacity=".22"/>
+        <stop offset="1" stop-color="#ff5a4d" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="shelfTop" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="screenA" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff6b62" stop-opacity=".55"/><stop offset="1" stop-color="#7a1f26" stop-opacity=".55"/></linearGradient>
+      <radialGradient id="corkA" cx="0.3" cy="0.25" r="0.9">
+        <stop offset="0" stop-color="#6a3d33"/><stop offset="1" stop-color="#3e211d"/></radialGradient>
+      <linearGradient id="corkShade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="rgba(255,255,255,.10)"/><stop offset=".4" stop-color="rgba(255,255,255,0)"/>
+        <stop offset="1" stop-color="rgba(0,0,0,.22)"/></linearGradient>
+      <pattern id="dots" width="48" height="48" patternUnits="userSpaceOnUse">
+        <circle cx="24" cy="24" r="1.5" fill="rgba(255,255,255,0.045)"/>
       </pattern>
     </defs>
     <rect width="${W}" height="${H}" fill="url(#bgA)"/>
     <rect width="${W}" height="${H}" fill="url(#glowA)"/>
     <rect width="${W}" height="${H}" fill="url(#glowB)"/>
     <rect width="${W}" height="${H}" fill="url(#dots)"/>
-    <line x1="86" y1="1002" x2="1836" y2="1002" stroke="rgba(255,120,110,0.22)" stroke-width="1.5"/>
-    ${topStrip('rgba(255,255,255,0.03)', stroke)}
+    ${sparkle(760, 170, 1.1, 0.35)}
+    ${sparkle(1210, 690, 0.8, 0.28)}
+    ${sparkle(960, 890, 0.9, 0.22)}
+    ${sparkle(140, 200, 0.7, 0.25)}
+    ${topDock()}
     ${shelf}
-    ${frames(stroke, '#3b1114', '#1d0709', '#ff7a6b')}
-    ${board(stroke, '#2a1013', '#ff5252')}
+    ${photoFrames()}
+    ${board()}
     ${desk}
-    ${label(1320, 1052, 'PC')}
-    ${companion(1792, 940, 70, 'rgba(255,95,109,0.06)', stroke)}
+    ${companion(1790, 930, 72)}
   </svg>`;
 }
 
 function svgRoom() {
-  const stroke = 'rgba(255,150,140,0.55)';
   const wx1 = 140, wy1 = 150, wx2 = 1780, wy2 = 760;
   const planks = [];
   for (let i = 0; i <= 10; i++) {
-    const bx = 0 + (1920 / 10) * i;
+    const bx = (1920 / 10) * i;
     const t = (wy2 - 470) / (1080 - 470);
     const sx = 960 + (bx - 960) * t;
-    planks.push(`<line x1="${sx.toFixed(1)}" y1="${wy2}" x2="${bx.toFixed(1)}" y2="1080" stroke="rgba(255,150,140,0.10)" stroke-width="1.6"/>`);
+    planks.push(`<line x1="${sx.toFixed(1)}" y1="${wy2}" x2="${bx.toFixed(1)}" y2="1080" stroke="rgba(255,150,140,0.09)" stroke-width="1.6"/>`);
   }
   let book = `<g>
-    <rect x="186" y="262" width="520" height="498" rx="6" fill="#261215" stroke="${stroke}" stroke-width="2"/>
-    <rect x="198" y="274" width="496" height="474" rx="3" fill="#1b0c0e"/>`;
-  const bs = [382, 500, 618, 736];
-  for (const by of bs) {
-    book += `<rect x="198" y="${by}" width="496" height="10" fill="#3a1a1d"/>
-             <line x1="198" y1="${by}" x2="694" y2="${by}" stroke="rgba(255,140,130,0.4)" stroke-width="1.4"/>`;
+    <rect x="186" y="262" width="520" height="498" rx="26" fill="rgba(40,20,23,0.85)" stroke="rgba(255,150,140,0.3)" stroke-width="1.6"/>
+    <rect x="186" y="262" width="520" height="150" rx="26" fill="url(#shelfTop)" opacity=".25"/>`;
+  for (const by of [382, 500, 618, 736]) {
+    book += `<rect x="206" y="${by}" width="480" height="10" rx="5" fill="rgba(255,150,140,0.2)"/>
+             <rect x="206" y="${by}" width="480" height="2.6" rx="1.3" fill="rgba(255,205,195,0.32)"/>`;
   }
-  book += `<rect x="198" y="274" width="14" height="474" fill="rgba(0,0,0,0.28)"/></g>` + label(186, 800, 'FILES');
+  book += `</g>` + label(188, 800, 'FILES');
 
   const fr = (x, y, w, h, rot) => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})">
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#2a1416" stroke="#4d2428" stroke-width="3"/>
-      <rect x="${x + 11}" y="${y + 11}" width="${w - 22}" height="${h - 22}" fill="url(#picG)"/>
-      <path d="M ${x + 11} ${y + h - 11} L ${x + w * 0.42} ${y + h * 0.48} L ${x + w - 11} ${y + h - 11} Z" fill="#4b1b1e"/>
-      <circle cx="${x + w * 0.68}" cy="${y + h * 0.32}" r="${w * 0.085}" fill="#ff8a7a" opacity=".85"/>
-      <rect x="${x + 11}" y="${y + 11}" width="${w - 22}" height="${(h - 22) * 0.34}" fill="rgba(255,255,255,0.05)"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#241013" stroke="rgba(255,150,140,0.32)" stroke-width="2"/>
+      <rect x="${x + 10}" y="${y + 10}" width="${w - 20}" height="${h - 22}" rx="7" fill="url(#picB)"/>
+      <path d="M ${x + 10} ${y + h - 12} L ${x + w * 0.43} ${y + h * 0.5} L ${x + w - 10} ${y + h - 12} Z" fill="#ff6b62" opacity=".38"/>
+      <circle cx="${x + w * 0.67}" cy="${y + h * 0.33}" r="${w * 0.08}" fill="#ffb3a6" opacity=".8"/>
+      <rect x="${x + 10}" y="${y + 10}" width="${w - 20}" height="11" rx="5.5" fill="rgba(255,255,255,0.07)"/>
     </g>`;
   const pics = `<g>
-    <defs><linearGradient id="picG" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4a1a1f"/><stop offset="1" stop-color="#1f0c0f"/></linearGradient></defs>
-    ${fr(792, 262, 150, 196, -1.5)}
-    ${fr(960, 300, 118, 150, 2)}
-    ${fr(1094, 256, 104, 136, -1)}
-    ${label(792, 502, 'PHOTOS')}
+    <defs><linearGradient id="picB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5a1d24"/><stop offset="1" stop-color="#260c10"/></linearGradient></defs>
+    ${fr(800, 264, 148, 190, -1.5)}
+    ${fr(964, 302, 116, 148, 2)}
+    ${fr(1098, 258, 102, 134, -1)}
+    ${label(800, 500, 'PHOTOS')}
   </g>`;
 
   const note = (x, y, w, h, rot, c) => `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})">
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c}"/>
-      <circle cx="${x + w / 2}" cy="${y + 9}" r="5" fill="#ff5252"/>
-      <rect x="${x + 10}" y="${y + 27}" width="${w - 20}" height="4" rx="2" fill="rgba(70,25,20,.35)"/>
-      <rect x="${x + 10}" y="${y + 40}" width="${(w - 20) * 0.65}" height="4" rx="2" fill="rgba(70,25,20,.25)"/>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${c}"/>
+      <circle cx="${x + w / 2}" cy="${y + 13}" r="5.5" fill="#ff5252" stroke="#ffb3a6" stroke-width="2"/>
+      <rect x="${x + 14}" y="${y + 34}" width="${w - 28}" height="5" rx="2.5" fill="rgba(80,30,24,.3)"/>
+      <rect x="${x + 14}" y="${y + 49}" width="${(w - 28) * 0.62}" height="5" rx="2.5" fill="rgba(80,30,24,.2)"/>
     </g>`;
   const corkBoard = `<g>
-    <rect x="1272" y="250" width="470" height="352" rx="6" fill="#33201c" stroke="#4d2428" stroke-width="3"/>
-    <rect x="1286" y="264" width="442" height="324" rx="3" fill="#5a3826"/>
-    <rect x="1286" y="264" width="442" height="324" rx="3" fill="url(#corkShade)"/>
-    ${note(1306, 290, 122, 116, -4, '#ffd8c8')}
-    ${note(1448, 282, 142, 146, 3, '#ffc0ae')}
-    ${note(1612, 306, 104, 108, -2, '#f6e3b4')}
-    ${note(1322, 436, 140, 122, 2, '#ffcdb8')}
-    ${note(1490, 458, 112, 106, -3, '#ffe1d3')}
-    ${note(1626, 450, 96, 112, 4, '#ffb9a6')}
-    ${label(1272, 638, 'ACTIVE STUFF')}
+    <rect x="1272" y="250" width="470" height="352" rx="24" fill="#2c1818" stroke="rgba(255,150,140,0.3)" stroke-width="1.6"/>
+    <rect x="1286" y="264" width="442" height="324" rx="16" fill="url(#corkA)"/>
+    <rect x="1286" y="264" width="442" height="324" rx="16" fill="url(#corkShade)"/>
+    ${note(1308, 292, 122, 112, -4, '#ffd8c8')}
+    ${note(1450, 282, 142, 138, 3, '#ffc2b0')}
+    ${note(1614, 306, 100, 104, -2, '#f6e3b4')}
+    ${note(1322, 436, 138, 116, 2, '#ffcdb8')}
+    ${note(1492, 456, 110, 102, -3, '#ffe1d3')}
+    ${note(1626, 448, 92, 106, 4, '#ffb9a6')}
+    ${label(1274, 642, 'ACTIVE STUFF')}
   </g>`;
 
   const desk = `<g>
-    <ellipse cx="1420" cy="1012" rx="330" ry="44" fill="rgba(0,0,0,0.35)"/>
-    <rect x="1218" y="808" width="420" height="20" rx="5" fill="#3d2023"/>
-    <rect x="1218" y="808" width="420" height="5" rx="2.5" fill="rgba(255,150,140,0.45)"/>
-    <rect x="1240" y="828" width="20" height="176" fill="#2a1517"/>
-    <rect x="1596" y="828" width="20" height="176" fill="#2a1517"/>
-    <rect x="1352" y="752" width="120" height="56" rx="5" fill="#1a0b0d" stroke="rgba(255,150,140,0.4)" stroke-width="1.6"/>
-    <rect x="1370" y="764" width="84" height="32" rx="3" fill="rgba(255,82,82,0.22)"/>
-    <rect x="1404" y="800" width="16" height="10" fill="#2a1517"/>
+    <ellipse cx="1420" cy="1010" rx="320" ry="40" fill="rgba(0,0,0,0.36)"/>
+    <rect x="1218" y="806" width="420" height="24" rx="12" fill="rgba(255,150,140,0.14)" stroke="rgba(255,150,140,0.3)" stroke-width="1.6"/>
+    <rect x="1228" y="811" width="400" height="6" rx="3" fill="rgba(255,205,195,0.26)"/>
+    <rect x="1240" y="830" width="20" height="172" rx="10" fill="rgba(255,150,140,0.10)" stroke="${EDGE2}"/>
+    <rect x="1596" y="830" width="20" height="172" rx="10" fill="rgba(255,150,140,0.10)" stroke="${EDGE2}"/>
+    <ellipse cx="1412" cy="760" rx="170" ry="64" fill="url(#deskGlow)"/>
+    <rect x="1352" y="748" width="120" height="60" rx="12" fill="rgba(255,150,140,0.10)" stroke="rgba(255,150,140,0.32)" stroke-width="1.6"/>
+    <rect x="1362" y="758" width="100" height="40" rx="7" fill="url(#screenA)"/>
+    <rect x="1396" y="804" width="32" height="4" rx="2" fill="rgba(255,150,140,0.3)"/>
     ${label(1218, 1042, 'PC')}
   </g>`;
-
-  const lamp = `<ellipse cx="1420" cy="700" rx="420" ry="300" fill="url(#warmGlow)"/>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
     <defs>
       <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#2c1a1d"/><stop offset="1" stop-color="#1a0f11"/>
+        <stop offset="0" stop-color="#33191d"/><stop offset="1" stop-color="#1b0e11"/>
       </linearGradient>
       <linearGradient id="ceilG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#170b0d"/><stop offset="1" stop-color="#241316"/>
+        <stop offset="0" stop-color="#150a0c"/><stop offset="1" stop-color="#271317"/>
       </linearGradient>
       <linearGradient id="floorG" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#241417"/><stop offset="1" stop-color="#12090a"/>
+        <stop offset="0" stop-color="#26151a"/><stop offset="1" stop-color="#110809"/>
       </linearGradient>
       <radialGradient id="warmGlow" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#ff5a4d" stop-opacity=".20"/>
-        <stop offset="1" stop-color="#ff5a4d" stop-opacity="0"/>
+        <stop offset="0" stop-color="#ff5a4d" stop-opacity=".24"/><stop offset="1" stop-color="#ff5a4d" stop-opacity="0"/>
       </radialGradient>
+      <radialGradient id="botGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#ff5f6d" stop-opacity=".26"/><stop offset="1" stop-color="#ff5f6d" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="deskGlow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#ff5a4d" stop-opacity=".26"/><stop offset="1" stop-color="#ff5a4d" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="shelfTop" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".5"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
+      <linearGradient id="screenA" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ff6b62" stop-opacity=".55"/><stop offset="1" stop-color="#7a1f26" stop-opacity=".55"/></linearGradient>
+      <radialGradient id="corkA" cx="0.3" cy="0.25" r="0.9">
+        <stop offset="0" stop-color="#6a3d33"/><stop offset="1" stop-color="#3e211d"/></radialGradient>
       <linearGradient id="corkShade" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="rgba(0,0,0,0.12)"/><stop offset="1" stop-color="rgba(0,0,0,0.28)"/>
-      </linearGradient>
+        <stop offset="0" stop-color="rgba(255,255,255,.10)"/><stop offset=".4" stop-color="rgba(255,255,255,0)"/>
+        <stop offset="1" stop-color="rgba(0,0,0,.22)"/></linearGradient>
     </defs>
 
     <rect width="1920" height="1080" fill="#120809"/>
     <polygon points="0,0 1920,0 1780,${wy1} ${wx1},${wy1}" fill="url(#ceilG)"/>
-    <line x1="${wx1}" y1="${wy1}" x2="${wx2}" y2="${wy1}" stroke="rgba(255,150,140,0.25)" stroke-width="2"/>
     <rect x="${wx1}" y="${wy1}" width="${wx2 - wx1}" height="${wy2 - wy1}" fill="url(#wallG)"/>
     <polygon points="${wx1},${wy2} ${wx2},${wy2} 1920,1080 0,1080" fill="url(#floorG)"/>
     ${planks.join('')}
-    <line x1="${wx1}" y1="${wy2}" x2="${wx2}" y2="${wy2}" stroke="rgba(255,150,140,0.35)" stroke-width="3"/>
-    <rect x="${wx1}" y="${wy2 - 16}" width="${wx2 - wx1}" height="16" fill="#150a0c"/>
+    <rect x="${wx1}" y="${wy1}" width="${wx2 - wx1}" height="16" fill="rgba(0,0,0,0.25)"/>
+    <line x1="${wx1}" y1="${wy1}" x2="${wx2}" y2="${wy1}" stroke="rgba(255,150,140,0.18)" stroke-width="1.6"/>
+    <rect x="${wx1}" y="${wy2 - 14}" width="${wx2 - wx1}" height="14" fill="#170c0e"/>
+    <line x1="${wx1}" y1="${wy2 - 14}" x2="${wx2}" y2="${wy2 - 14}" stroke="rgba(255,150,140,0.28)" stroke-width="1.6"/>
 
-    ${lamp}
-    ${topStrip('rgba(18,7,8,0.72)', 'rgba(255,120,110,0.5)')}
+    <ellipse cx="1420" cy="700" rx="430" ry="310" fill="url(#warmGlow)"/>
+    ${sparkle(760, 190, 0.8, 0.26)}
+    ${sparkle(1240, 680, 0.7, 0.22)}
+    ${topDock()}
     ${book}
     ${pics}
     ${corkBoard}
     ${desk}
-    ${companion(1790, 948, 68, 'rgba(255,95,109,0.08)', 'rgba(255,150,140,0.7)')}
+    ${companion(1790, 940, 66)}
   </svg>`;
 }
 
