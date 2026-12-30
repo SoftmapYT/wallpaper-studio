@@ -6,35 +6,35 @@
 <title>Softmap Wallpaper Studio</title>
 <style>
   :root{
-    --bg:#050b14; --panel:#0b1828; --line:#1c3850; --teal:#3fe3d2; --teal2:#8af1e7;
-    --text:#e6f4f4; --mute:#7e9bab;
+    --bg:#f7f2ee; --panel:#ffffff; --line:rgba(10,10,12,.16); --red:#e0362f; --red2:#b0211c;
+    --ink:#0a0a0c; --mute:#64646c;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
   .wrap{max-width:1120px;margin:0 auto;padding:22px 18px 40px}
-  h1{font-size:20px;margin:0 0 4px;letter-spacing:.3px}
+  h1{font-size:20px;margin:0 0 4px;letter-spacing:-.3px}
   p.sub{margin:0 0 18px;color:var(--mute);font-size:13px}
   .tabs{display:flex;gap:8px;margin-bottom:14px}
-  .tab{flex:0 0 auto;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:13px;cursor:pointer}
-  .tab.on{border-color:var(--teal);background:#0e2b38;color:#fff}
-  .stage{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;position:relative}
+  .tab{flex:0 0 auto;padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;cursor:pointer}
+  .tab.on{border-color:var(--red);background:#fdeceb;color:var(--red2);font-weight:600}
+  .stage{border:1px solid var(--line);border-radius:24px;overflow:hidden;background:#fff;position:relative}
   .stage img{display:block;width:100%;height:auto}
   .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 6px}
-  .btn{padding:8px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:13px;cursor:pointer}
-  .btn:hover{border-color:var(--teal)}
-  select{padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:13px}
+  .btn{padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px;cursor:pointer}
+  .btn:hover{border-color:var(--red);color:var(--red2)}
+  select{padding:8px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:13px}
   .hint{color:var(--mute);font-size:12px;margin-top:10px;line-height:1.5}
-  #status{color:var(--teal2);font-size:12px;margin-left:4px}
+  #status{color:var(--red2);font-size:12px;margin-left:4px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Softmap Wallpaper Studio</h1>
-  <p class="sub">Minimal line placeholders in the Cyntrol navy and teal theme, with topo lines and diamond spots. Left edge stays clear for your taskbar. Pick one, pick a size, save the PNG.</p>
+  <p class="sub">Minimal line placeholders in the Cyntron Records look: white, ink lines and the red accent. Left edge stays clear for your taskbar. Pick one, pick a size, save the PNG.</p>
 
   <div class="tabs">
-    <button class="tab on" data-v="freebuff">Cyntrol desk</button>
-    <button class="tab" data-v="room">Cyntrol room</button>
+    <button class="tab on" data-v="freebuff">Cyntron desk</button>
+    <button class="tab" data-v="room">Cyntron room</button>
   </div>
 
   <div class="stage"><img id="preview" alt="Wallpaper preview"></div>
@@ -57,96 +57,65 @@
 
 <script>
 const W = 1920, H = 1080;
-const BG = '#060d1a';
-const L1 = 'rgba(122,236,226,0.55)';
-const L2 = 'rgba(122,236,226,0.30)';
-const L3 = 'rgba(122,236,226,0.14)';
-const TOPO = 'rgba(122,236,226,0.16)';
+const BG = '#ffffff';
+const INK = '#0a0a0c';
+const RED = '#e0362f';
+const L1 = 'rgba(10,10,12,0.55)';
+const L2 = 'rgba(10,10,12,0.28)';
+const L3 = 'rgba(10,10,12,0.13)';
+const RL = 'rgba(224,54,47,0.75)';
 
 function baseDefs() {
   return `
-    <radialGradient id="glowA" cx="0.22" cy="0.9" r="0.62">
-      <stop offset="0" stop-color="#17c2b6" stop-opacity=".20"/>
-      <stop offset=".55" stop-color="#17c2b6" stop-opacity=".05"/>
-      <stop offset="1" stop-color="#17c2b6" stop-opacity="0"/>
+    <radialGradient id="glowA" cx="0.22" cy="0.95" r="0.62">
+      <stop offset="0" stop-color="#e0362f" stop-opacity=".10"/>
+      <stop offset=".55" stop-color="#e0362f" stop-opacity=".03"/>
+      <stop offset="1" stop-color="#e0362f" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glowB" cx="0.82" cy="0.12" r="0.6">
-      <stop offset="0" stop-color="#2f6fd0" stop-opacity=".16"/>
-      <stop offset="1" stop-color="#2f6fd0" stop-opacity="0"/>
+    <radialGradient id="cream" cx="0.5" cy="1.05" r="0.85">
+      <stop offset="0" stop-color="#f7f2ee" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#f7f2ee" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="vignette" cx="0.5" cy="0.5" r="0.8">
-      <stop offset=".6" stop-color="#000" stop-opacity="0"/>
-      <stop offset="1" stop-color="#000" stop-opacity=".5"/>
+      <stop offset=".65" stop-color="#0a0a0c" stop-opacity="0"/>
+      <stop offset="1" stop-color="#0a0a0c" stop-opacity=".07"/>
     </radialGradient>
-    <filter id="bokeh" x="-60%" y="-60%" width="220%" height="220%">
-      <feGaussianBlur stdDeviation="5"/>
-    </filter>
   `;
 }
 
-// smooth open curve through points (quadratic midpoint style)
-function smoothPath(pts) {
-  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-  for (let i = 1; i < pts.length - 1; i++) {
-    const mx = (pts[i][0] + pts[i + 1][0]) / 2;
-    const my = (pts[i][1] + pts[i + 1][1]) / 2;
-    d += ` Q ${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${mx.toFixed(1)} ${my.toFixed(1)}`;
-  }
-  const last = pts[pts.length - 1];
-  d += ` L ${last[0].toFixed(1)} ${last[1].toFixed(1)}`;
-  return d;
-}
-
-// topo contour lines across the wall, like the CyntrolVS outro
-function topoLines(clip) {
-  const bases = [150, 268, 404, 566, 730, 900];
-  let s = clip ? `<g clip-path="url(#wallClip)">` : `<g>`;
-  bases.forEach((base, k) => {
-    const pts = [];
-    const amp = 26 + k * 5;
-    for (let x = -40; x <= W + 40; x += 80) {
-      const y = base
-        + amp * Math.sin(x / (300 + k * 38) + k * 1.3)
-        + amp * 0.45 * Math.sin(x / (170 + k * 22) + k * 2.1 + 0.7);
-      pts.push([x, y]);
-    }
-    const d = smoothPath(pts);
-    s += `<path d="${d}" fill="none" stroke="${TOPO}" stroke-width="${k % 2 ? 1.3 : 1.7}" stroke-linecap="round"/>`;
-  });
-  s += `</g>`;
-  return s;
-}
-
-function bokeh() {
-  const dia = (x, y, r, rot, op) => `<rect x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" rx="${r * 0.22}" transform="rotate(${rot} ${x} ${y})" fill="#3fe3d2" fill-opacity="${op}" filter="url(#bokeh)"/>`;
-  return dia(872, 152, 46, 45, 0.22) + dia(1702, 136, 34, 45, 0.18) + dia(940, 208, 16, 45, 0.18) + dia(1644, 190, 14, 45, 0.14);
+// small red pill dot, like the site badges
+function dot(x, y, r) {
+  return `<circle cx="${x}" cy="${y}" r="${r || 5}" fill="${RED}"/>`;
 }
 
 function dock() {
   let s = `<rect x="104" y="10" width="1712" height="58" rx="29" fill="none" stroke="${L2}" stroke-width="1.6"/>`;
   for (let i = 0; i < 10; i++) {
-    s += `<rect x="${144 + i * 76}" y="23" width="32" height="32" rx="10" fill="none" stroke="${L2}" stroke-width="1.4"/>`;
+    const on = i === 0;
+    s += `<rect x="${144 + i * 76}" y="23" width="32" height="32" rx="10" fill="none" stroke="${on ? RED : L2}" stroke-width="${on ? 1.8 : 1.4}"/>`;
   }
   return s;
 }
 
 function framesMin() {
-  const fr = (x, y, w, h, rot) => `<rect transform="rotate(${rot} ${x + w / 2} ${y + h / 2})" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${L1}" stroke-width="1.8"/>`;
-  return fr(852, 264, 138, 172, -3) + fr(1012, 302, 110, 134, 2) + fr(1140, 248, 98, 128, -1);
+  const fr = (x, y, w, h, rot, col) => `<rect transform="rotate(${rot} ${x + w / 2} ${y + h / 2})" x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${col || L1}" stroke-width="1.8"/>`;
+  return fr(852, 264, 138, 172, -3) + fr(1012, 302, 110, 134, 2, RL) + fr(1140, 248, 98, 128, -1);
 }
 
 function boardMin() {
-  const nt = (x, y, w, h, rot) => `<rect transform="rotate(${rot} ${x + w / 2} ${y + h / 2})" x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="${L2}" stroke-width="1.6"/>`;
+  const nt = (x, y, w, h, rot, col) => `<rect transform="rotate(${rot} ${x + w / 2} ${y + h / 2})" x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="${col || L2}" stroke-width="1.6"/>`;
   return `<rect x="1258" y="238" width="528" height="384" rx="26" fill="none" stroke="${L1}" stroke-width="1.8"/>
-    ${nt(1312, 300, 148, 120, -4)}${nt(1494, 286, 156, 146, 3)}${nt(1674, 314, 90, 110, -2)}
-    ${nt(1350, 462, 142, 122, 2)}${nt(1544, 474, 122, 116, -3)}${nt(1686, 470, 80, 106, 4)}`;
+    ${nt(1312, 300, 148, 120, -4)}${nt(1494, 286, 156, 146, 3, RL)}${nt(1674, 314, 90, 110, -2)}
+    ${nt(1350, 462, 142, 122, 2)}${nt(1544, 474, 122, 116, -3)}${nt(1686, 470, 80, 106, 4)}
+    ${dot(1312, 300)}${dot(1494, 286)}${dot(1674, 314)}`;
 }
 
 function shelfMin(x, y, w, h, boards) {
   let s = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="26" fill="none" stroke="${L1}" stroke-width="1.8"/>`;
-  for (const by of boards) {
+  boards.forEach((by, i) => {
     s += `<line x1="${x + 26}" y1="${by}" x2="${x + w - 26}" y2="${by}" stroke="${L2}" stroke-width="1.6" stroke-linecap="round"/>`;
-  }
+    if (i % 3 === 0) s += dot(x + 40, by - 22, 4.5);
+  });
   return s;
 }
 
@@ -157,7 +126,14 @@ function deskMin(x, y, w) {
     <line x1="${x + w - 52}" y1="${y + 20}" x2="${x + w - 52}" y2="${y + 172}" stroke="${L2}" stroke-width="1.8" stroke-linecap="round"/>
     <rect x="${mx}" y="${y - mh}" width="${mw}" height="${mh}" rx="12" fill="none" stroke="${L1}" stroke-width="1.8"/>
     <line x1="${mx + mw / 2}" y1="${y}" x2="${mx + mw / 2}" y2="${y - 2}" stroke="${L1}" stroke-width="1.8"/>
-    <line x1="${mx + mw / 2 - 22}" y1="${y - 2}" x2="${mx + mw / 2 + 22}" y2="${y - 2}" stroke="${L2}" stroke-width="1.8" stroke-linecap="round"/>`;
+    <line x1="${mx + mw / 2 - 22}" y1="${y - 2}" x2="${mx + mw / 2 + 22}" y2="${y - 2}" stroke="${L2}" stroke-width="1.8" stroke-linecap="round"/>
+    ${dot(mx + mw - 16, y - mh + 16, 4.5)}`;
+}
+
+function baseLayers() {
+  return `<rect width="${W}" height="${H}" fill="${BG}"/>
+    <rect width="${W}" height="${H}" fill="url(#cream)"/>
+    <rect width="${W}" height="${H}" fill="url(#glowA)"/>`;
 }
 
 function svgFreebuff() {
@@ -165,12 +141,7 @@ function svgFreebuff() {
     <defs>
       ${baseDefs()}
     </defs>
-    <rect width="${W}" height="${H}" fill="${BG}"/>
-    <rect width="${W}" height="${H}" fill="url(#glowA)"/>
-    <rect width="${W}" height="${H}" fill="url(#glowB)"/>
-
-    ${bokeh()}
-    ${topoLines(false)}
+    ${baseLayers()}
 
     ${dock()}
     ${shelfMin(112, 100, 690, 760, [166, 258, 350, 442, 534, 626, 718, 806])}
@@ -194,19 +165,13 @@ function svgRoom() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
     <defs>
       ${baseDefs()}
-      <clipPath id="wallClip"><rect x="${wx1}" y="${wy1}" width="${wx2 - wx1}" height="${wy2 - wy1}"/></clipPath>
     </defs>
-    <rect width="${W}" height="${H}" fill="${BG}"/>
-    <rect width="${W}" height="${H}" fill="url(#glowA)"/>
-    <rect width="${W}" height="${H}" fill="url(#glowB)"/>
+    ${baseLayers()}
 
     <polygon points="0,0 1920,0 1780,${wy1} ${wx1},${wy1}" fill="none" stroke="${L2}" stroke-width="1.6"/>
     <rect x="${wx1}" y="${wy1}" width="${wx2 - wx1}" height="${wy2 - wy1}" fill="none" stroke="${L2}" stroke-width="1.6"/>
     <polygon points="${wx1},${wy2} ${wx2},${wy2} 1920,1080 0,1080" fill="none" stroke="${L2}" stroke-width="1.6"/>
     ${planks}
-
-    ${topoLines(true)}
-    ${bokeh()}
 
     ${dock()}
     ${shelfMin(112, 100, 690, 760, [166, 258, 350, 442, 534, 626, 718, 806])}
